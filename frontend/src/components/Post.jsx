@@ -8,6 +8,54 @@ import { formatDistanceToNow } from "date-fns";
 
 import PostAction from "./PostAction";
 
+const URL_PATTERN =
+	/((?:https?:\/\/|www\.)[^\s]+|(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}(?:\/[^\s]*)?)/gi;
+
+const renderPostContent = (content, postUrl) =>
+	content.split(URL_PATTERN).map((part, index, parts) => {
+		if (!part) return null;
+
+		const isUrl = index % 2 === 1;
+		if (!isUrl || parts[index - 1]?.endsWith("@")) {
+			return (
+				<Link key={index} to={postUrl} className='text-neutral no-underline'>
+					{part}
+				</Link>
+			);
+		}
+
+		const trailingPunctuation = part.match(/[.,!?;:)\]}]+$/)?.[0] || "";
+		const url = part.slice(0, part.length - trailingPunctuation.length);
+
+		try {
+			const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+			const parsedUrl = new URL(href);
+			if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+				throw new Error("Unsupported URL protocol");
+			}
+
+			return (
+				<span key={index}>
+					<a
+						href={parsedUrl.href}
+						target='_blank'
+						rel='noopener noreferrer'
+						className='break-all text-primary underline hover:opacity-80'
+					>
+						{url}
+					</a>
+					{trailingPunctuation}
+				</span>
+			);
+		} catch {
+			return (
+				<Link key={index} to={postUrl} className='text-neutral no-underline'>
+					{part}
+				</Link>
+			);
+		}
+	});
+
 const Post = ({ post }) => {
 	const { postId } = useParams();
 
@@ -66,6 +114,23 @@ const Post = ({ post }) => {
 		likePost();
 	};
 
+	const handleSharePost = async () => {
+		const postUrl = `${window.location.origin}/post/${post._id}`;
+
+		try {
+			if (!navigator.clipboard?.writeText) {
+				throw new Error("Sharing is not supported by this browser");
+			}
+
+			await navigator.clipboard.writeText(postUrl);
+			toast.success("Link Copied!!");
+		} catch (error) {
+			if (error.name !== "AbortError") {
+				toast.error(error.message || "Failed to share post");
+			}
+		}
+	};
+
 	const handleAddComment = async (e) => {
 		e.preventDefault();
 		if (newComment.trim()) {
@@ -115,8 +180,17 @@ const Post = ({ post }) => {
 						</button>
 					)}
 				</div>
-				<p className='mb-4'>{post.content}</p>
-				{post.image && <img src={post.image} alt='Post content' className='rounded-lg w-full mb-4' />}
+				<p className='mb-4 break-words'>{renderPostContent(post.content, `/post/${post._id}`)}</p>
+				{post.image && (
+					<Link to={`/post/${post._id}`} className='mb-4 block'>
+						<img
+							src={post.image}
+							alt='Post content'
+							loading='lazy'
+							className='max-h-[500px] w-full rounded-lg bg-base-100 object-contain'
+						/>
+					</Link>
+				)}
 
 				<div className='flex justify-between text-info'>
 					<PostAction
@@ -130,7 +204,7 @@ const Post = ({ post }) => {
 						text={`Comment (${comments.length})`}
 						onClick={() => setShowComments(!showComments)}
 					/>
-					<PostAction icon={<Share2 size={18} />} text='Share' />
+					<PostAction icon={<Share2 size={18} />} text='Share' onClick={handleSharePost} />
 				</div>
 			</div>
 

@@ -39,6 +39,13 @@ const PostCreation = ({ user }) => {
 		}
 	};
 
+	const handleContentKeyDown = (e) => {
+		if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+			e.preventDefault();
+			if (!isPending) handlePostCreation();
+		}
+	};
+
 	const resetForm = () => {
 		setContent("");
 		setImage(null);
@@ -73,12 +80,17 @@ const PostCreation = ({ user }) => {
 					className='w-full p-3 rounded-lg bg-base-100 hover:bg-base-200 focus:bg-base-200 focus:outline-none resize-none transition-colors duration-200 min-h-[100px]'
 					value={content}
 					onChange={(e) => setContent(e.target.value)}
+					onKeyDown={handleContentKeyDown}
 				/>
 			</div>
 
 			{imagePreview && (
 				<div className='mt-4'>
-					<img src={imagePreview} alt='Selected' className='w-full h-auto rounded-lg' />
+					<img
+						src={imagePreview}
+						alt='Selected'
+						className='max-h-[400px] w-full rounded-lg bg-base-100 object-contain'
+					/>
 				</div>
 			)}
 

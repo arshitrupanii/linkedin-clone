@@ -31,17 +31,17 @@ const Navbar = ({ theme, onToggleTheme }) => {
 
 	return (
 		<nav className='bg-secondary shadow-md sticky top-0 z-10'>
-			<div className='max-w-7xl mx-auto px-4'>
-				<div className='flex justify-between items-center py-3'>
+			<div className='max-w-7xl mx-auto px-2 sm:px-4'>
+				<div className='flex justify-between items-center h-14 sm:h-auto sm:py-3'>
 					<div className='flex items-center space-x-4'>
 						<Link to='/'>
 							<img className='h-8 rounded' src='/small-logo.png' alt='LinkedIn' />
 						</Link>
 					</div>
-					<div className='flex items-center gap-2 md:gap-6'>
+					<div className='flex items-center gap-0 sm:gap-1 md:gap-6'>
 						<button
 							type='button'
-							className='btn btn-ghost btn-circle btn-sm'
+							className='btn btn-ghost btn-circle btn-sm w-9 h-10 min-h-10'
 							onClick={onToggleTheme}
 							aria-label={`Switch to ${theme === "linkedin-dark" ? "light" : "dark"} mode`}
 							title={`Switch to ${theme === "linkedin-dark" ? "light" : "dark"} mode`}
@@ -50,29 +50,41 @@ const Navbar = ({ theme, onToggleTheme }) => {
 						</button>
 						{authUser ? (
 							<>
-								<Link to={"/"} className='text-neutral flex flex-col items-center'>
+								<Link
+									to={"/"}
+									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center'
+									aria-label='Home'
+								>
 									<Home size={20} />
 									<span className='text-xs hidden md:block'>Home</span>
 								</Link>
-								<Link to='/network' className='text-neutral flex flex-col items-center relative'>
+								<Link
+									to='/network'
+									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center relative'
+									aria-label='My Network'
+								>
 									<Users size={20} />
 									<span className='text-xs hidden md:block'>My Network</span>
 									{unreadConnectionRequestsCount > 0 && (
 										<span
-											className='absolute -top-1 -right-1 md:right-4 bg-blue-500 text-white text-xs 
-										rounded-full size-3 md:size-4 flex items-center justify-center'
+											className='absolute top-0 right-0 bg-blue-500 text-white text-[10px]
+										rounded-full size-4 flex items-center justify-center'
 										>
 											{unreadConnectionRequestsCount}
 										</span>
 									)}
 								</Link>
-								<Link to='/notifications' className='text-neutral flex flex-col items-center relative'>
+								<Link
+									to='/notifications'
+									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center relative'
+									aria-label='Notifications'
+								>
 									<Bell size={20} />
 									<span className='text-xs hidden md:block'>Notifications</span>
 									{unreadNotificationCount > 0 && (
 										<span
-											className='absolute -top-1 -right-1 md:right-4 bg-blue-500 text-white text-xs 
-										rounded-full size-3 md:size-4 flex items-center justify-center'
+											className='absolute top-0 right-0 bg-blue-500 text-white text-[10px]
+										rounded-full size-4 flex items-center justify-center'
 										>
 											{unreadNotificationCount}
 										</span>
@@ -80,14 +92,17 @@ const Navbar = ({ theme, onToggleTheme }) => {
 								</Link>
 								<Link
 									to={`/profile/${authUser.username}`}
-									className='text-neutral flex flex-col items-center'
+									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center'
+									aria-label='My profile'
 								>
 									<User size={20} />
 									<span className='text-xs hidden md:block'>Me</span>
 								</Link>
 								<button
-									className='flex items-center space-x-1 text-sm text-info hover:text-neutral'
+									type='button'
+									className='btn btn-ghost btn-sm h-10 min-h-10 w-9 px-0 sm:w-auto sm:px-2 text-info'
 									onClick={() => logout()}
+									aria-label='Logout'
 								>
 									<LogOut size={20} />
 									<span className='hidden md:inline'>Logout</span>
