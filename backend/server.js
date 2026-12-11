@@ -29,6 +29,20 @@ if (process.env.NODE_ENV !== "production") {
 	);
 }
 
+// MongoDB connection middleware
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("MongoDB connection failed:", error);
+
+        res.status(503).json({
+            success: false,
+            message: "Database unavailable",
+        });
+    }
+});
 
 app.use(express.json({ limit: "5mb" })); // parse JSON request bodies
 app.use(cookieParser());
