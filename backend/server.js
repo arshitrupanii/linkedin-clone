@@ -4,8 +4,6 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import path from "path";
 import morgan from "morgan";
-import dns from "dns";
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 
 import authRoutes from "./routes/auth.route.js";
@@ -31,14 +29,7 @@ if (process.env.NODE_ENV !== "production") {
 	);
 }
 
-app.use(async (req, res, next) => {
-	try {
-		await connectDB();
-		next();
-	} catch (error) {
-		next(error);
-	}
-});
+
 app.use(express.json({ limit: "5mb" })); // parse JSON request bodies
 app.use(cookieParser());
 app.use(morgan("dev"));
