@@ -180,7 +180,9 @@ const Post = ({ post }) => {
 						</button>
 					)}
 				</div>
-				<p className='mb-4 break-words'>{renderPostContent(post.content, `/post/${post._id}`)}</p>
+				<p className='mb-4 break-words whitespace-pre-wrap'>
+					{renderPostContent(post.content, `/post/${post._id}`)}
+				</p>
 				{post.image && (
 					<Link to={`/post/${post._id}`} className='mb-4 block'>
 						<img
