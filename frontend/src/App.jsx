@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/layout/Layout";
+import { Analytics } from "@vercel/analytics/next"
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/auth/LoginPage";
@@ -44,6 +45,7 @@ function App() {
 				<Route path='*' element={<NotFoundPage />} />
 			</Routes>
 			<Toaster />
+			<Analytics />
 		</Layout>
 	);
 }
