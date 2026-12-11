@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import morgan from "morgan";
+import path from "path";
 
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
@@ -16,22 +17,22 @@ import { connectDB } from "./lib/db.js";
 dotenv.config();
 
 const app = express();
+const __dirname = path.resolve();
 
+// Middleware
 app.use(express.json({ limit: "5mb" }));
 app.use(cookieParser());
 
-app.use(cors({
-    origin: process.env.NODE_ENV === "production"
-        ? "https://your-frontend-domain.com"
-        : "http://localhost:5173",
-    credentials: true,
-}));
-
 if (process.env.NODE_ENV !== "production") {
     app.use(morgan("dev"));
+
+    app.use(cors({
+        origin: "http://localhost:5173",
+        credentials: true,
+    }));
 }
 
-// Health check
+// Health check (no DB required)
 app.get(["/health", "/api/v1/health"], (req, res) => {
     res.status(200).json({
         status: "ok",
@@ -39,7 +40,7 @@ app.get(["/health", "/api/v1/health"], (req, res) => {
     });
 });
 
-// Database connection
+// MongoDB connection
 app.use("/api/v1", async (req, res, next) => {
     try {
         await connectDB();
@@ -61,7 +62,18 @@ app.use("/api/v1/posts", postRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
 app.use("/api/v1/connections", connectionRoutes);
 
-// 404
+// React production build
+if (process.env.NODE_ENV === "production") {
+    app.use(express.static(path.join(__dirname, "frontend", "dist")));
+
+    app.get("/{*splat}", (req, res) => {
+        res.sendFile(
+            path.join(__dirname, "frontend", "dist", "index.html")
+        );
+    });
+}
+
+// 404 (must be last)
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -69,7 +81,7 @@ app.use((req, res) => {
     });
 });
 
-// Export for Vercel
+// Vercel export
 export default app;
 
 // Local development
