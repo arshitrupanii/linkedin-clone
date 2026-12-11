@@ -1,46 +1,52 @@
+
 import mongoose from "mongoose";
 
 const MONGO_URI = process.env.MONGO_URI;
 
 if (!MONGO_URI) {
-  throw new Error("MONGO_URI is not defined");
+    throw new Error("MONGO_URI is not defined");
 }
 
 let cached = global.mongoose;
 
 if (!cached) {
-  cached = global.mongoose = {
-    conn: null,
-    promise: null,
-  };
+    cached = global.mongoose = {
+        conn: null,
+        promise: null,
+    };
 }
 
 export const connectDB = async () => {
-  if (cached.conn && mongoose.connection.readyState === 1) {
-    return cached.conn;
-  }
+    // Reuse an already connected instance
+    if (cached.conn && mongoose.connection.readyState === 1) {
+        return cached.conn;
+    }
 
-  if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(MONGO_URI, {
-        bufferCommands: false,
-        maxPoolSize: 10,
-        minPoolSize: 0,
-        serverSelectionTimeoutMS: 10000,
-        connectTimeoutMS: 10000,
-      })
-      .then((mongoose) => {
-        console.log("MongoDB connected");
-        return mongoose;
-      })
-      .catch((error) => {
-        cached.promise = null;
-        console.error("MongoDB connection failed:", error.message);
-        throw error;
-      });
-  }
+    // Reuse an ongoing connection attempt
+    if (!cached.promise) {
+        console.log("Creating new MongoDB connection...");
 
-  cached.conn = await cached.promise;
+        cached.promise = mongoose.connect(MONGO_URI, {
+            bufferCommands: false,
+            maxPoolSize: 10,
+            minPoolSize: 0,
+            serverSelectionTimeoutMS: 5000,
+            connectTimeoutMS: 10000,
+        })
+        .then((mongooseInstance) => {
+            console.log("MongoDB connected successfully");
+            cached.conn = mongooseInstance;
+            return mongooseInstance;
+        })
+        .catch((error) => {
+            console.error("MongoDB connection error:", error.message);
 
-  return cached.conn;
+            cached.conn = null;
+            cached.promise = null;
+
+            throw error;
+        });
+    }
+
+    return cached.promise;
 };
