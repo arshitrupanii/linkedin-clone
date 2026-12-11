@@ -19,14 +19,14 @@ const NotificationsPage = () => {
 	const { mutate: markAsReadMutation } = useMutation({
 		mutationFn: (id) => axiosInstance.put(`/notifications/${id}/read`),
 		onSuccess: () => {
-			queryClient.invalidateQueries(["notifications"]);
+			queryClient.invalidateQueries({ queryKey: ["notifications"] });
 		},
 	});
 
 	const { mutate: deleteNotificationMutation } = useMutation({
 		mutationFn: (id) => axiosInstance.delete(`/notifications/${id}`),
 		onSuccess: () => {
-			queryClient.invalidateQueries(["notifications"]);
+			queryClient.invalidateQueries({ queryKey: ["notifications"] });
 			toast.success("Notification deleted");
 		},
 	});

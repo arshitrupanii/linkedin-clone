@@ -87,6 +87,7 @@ const Post = ({ post }) => {
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["posts"] });
+			queryClient.invalidateQueries({ queryKey: ["post", post._id] });
 			toast.success("Comment added successfully");
 		},
 		onError: (err) => {
@@ -98,9 +99,63 @@ const Post = ({ post }) => {
 		mutationFn: async () => {
 			await axiosInstance.post(`/posts/${post._id}/like`);
 		},
-		onSuccess: () => {
+		onMutate: async () => {
+			const postQueryKey = ["post", postId];
+			await Promise.all([
+				queryClient.cancelQueries({ queryKey: ["posts"] }),
+				queryClient.cancelQueries({ queryKey: postQueryKey }),
+			]);
+
+			const previousPosts = queryClient.getQueryData(["posts"]);
+			const previousPost = queryClient.getQueryData(postQueryKey);
+			const updateLikes = (cachedPost) => {
+				if (!cachedPost || cachedPost._id !== post._id) return cachedPost;
+
+				const hasLiked = cachedPost.likes.includes(authUser._id);
+				return {
+					...cachedPost,
+					likes: hasLiked
+						? cachedPost.likes.filter((userId) => userId !== authUser._id)
+						: [...cachedPost.likes, authUser._id],
+				};
+			};
+
+			queryClient.setQueryData(["posts"], (cachedPosts) =>
+				Array.isArray(cachedPosts) ? cachedPosts.map(updateLikes) : cachedPosts
+			);
+			queryClient.setQueryData(postQueryKey, (cachedPost) =>
+				cachedPost?.data
+					? { ...cachedPost, data: updateLikes(cachedPost.data) }
+					: cachedPost
+			);
+
+			return { previousPosts, previousPost, postQueryKey };
+		},
+		onError: (error, _variables, context) => {
+			const previousFeedPost = context?.previousPosts?.find((cachedPost) => cachedPost._id === post._id);
+			if (previousFeedPost) {
+				queryClient.setQueryData(["posts"], (cachedPosts) =>
+					Array.isArray(cachedPosts)
+						? cachedPosts.map((cachedPost) =>
+								cachedPost._id === post._id
+									? { ...cachedPost, likes: previousFeedPost.likes }
+									: cachedPost
+							)
+						: cachedPosts
+				);
+			}
+			if (context?.previousPost?.data) {
+				queryClient.setQueryData(context.postQueryKey, (cachedPost) =>
+					cachedPost?.data
+						? { ...cachedPost, data: { ...cachedPost.data, likes: context.previousPost.data.likes } }
+						: cachedPost
+				);
+			}
+			toast.error(error.response?.data?.message || "Failed to update like");
+		},
+		onSettled: (_data, _error, _variables, context) => {
 			queryClient.invalidateQueries({ queryKey: ["posts"] });
-			queryClient.invalidateQueries({ queryKey: ["post", postId] });
+			queryClient.invalidateQueries({ queryKey: context?.postQueryKey || ["post", postId] });
 		},
 	});
 
@@ -148,6 +203,13 @@ const Post = ({ post }) => {
 					createdAt: new Date(),
 				},
 			]);
+		}
+	};
+
+	const handleCommentKeyDown = (e) => {
+		if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+			e.preventDefault();
+			if (!isAddingComment) e.currentTarget.form?.requestSubmit();
 		}
 	};
 
@@ -199,6 +261,7 @@ const Post = ({ post }) => {
 						icon={<ThumbsUp size={18} className={isLiked ? "text-blue-500  fill-blue-300" : ""} />}
 						text={`Like (${post.likes.length})`}
 						onClick={handleLikePost}
+						disabled={isLikingPost}
 					/>
 
 					<PostAction
@@ -238,6 +301,7 @@ const Post = ({ post }) => {
 							type='text'
 							value={newComment}
 							onChange={(e) => setNewComment(e.target.value)}
+							onKeyDown={handleCommentKeyDown}
 							placeholder='Add a comment...'
 							className='flex-grow p-2 rounded-l-full bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary'
 						/>

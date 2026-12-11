@@ -32,16 +32,16 @@ const Navbar = ({ theme, onToggleTheme }) => {
 	return (
 		<nav className='bg-secondary shadow-md sticky top-0 z-10'>
 			<div className='max-w-7xl mx-auto px-2 sm:px-4'>
-				<div className='flex justify-between items-center h-14 sm:h-auto sm:py-3'>
-					<div className='flex items-center space-x-4'>
+				<div className='flex justify-between items-center h-14 sm:h-auto sm:py-2 lg:py-3'>
+					<div className='flex items-center space-x-4 shrink-0'>
 						<Link to='/'>
 							<img className='h-8 rounded' src='/small-logo.png' alt='LinkedIn' />
 						</Link>
 					</div>
-					<div className='flex items-center gap-0 sm:gap-1 md:gap-6'>
+					<div className='flex min-w-0 flex-1 items-center justify-end gap-0 sm:gap-1 lg:gap-3'>
 						<button
 							type='button'
-							className='btn btn-ghost btn-circle btn-sm w-9 h-10 min-h-10'
+							className='btn btn-ghost btn-circle btn-sm w-10 h-11 min-h-11'
 							onClick={onToggleTheme}
 							aria-label={`Switch to ${theme === "linkedin-dark" ? "light" : "dark"} mode`}
 							title={`Switch to ${theme === "linkedin-dark" ? "light" : "dark"} mode`}
@@ -52,19 +52,21 @@ const Navbar = ({ theme, onToggleTheme }) => {
 							<>
 								<Link
 									to={"/"}
-									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center'
+									className='text-neutral flex h-11 min-w-10 flex-col items-center justify-center px-1 lg:px-3'
 									aria-label='Home'
+									title='Home'
 								>
 									<Home size={20} />
-									<span className='text-xs hidden md:block'>Home</span>
+									<span className='hidden text-xs lg:block'>Home</span>
 								</Link>
 								<Link
 									to='/network'
-									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center relative'
+									className='text-neutral relative flex h-11 min-w-10 flex-col items-center justify-center px-1 lg:px-3'
 									aria-label='My Network'
+									title='My Network'
 								>
 									<Users size={20} />
-									<span className='text-xs hidden md:block'>My Network</span>
+									<span className='hidden text-xs lg:block'>My Network</span>
 									{unreadConnectionRequestsCount > 0 && (
 										<span
 											className='absolute top-0 right-0 bg-blue-500 text-white text-[10px]
@@ -76,11 +78,12 @@ const Navbar = ({ theme, onToggleTheme }) => {
 								</Link>
 								<Link
 									to='/notifications'
-									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center relative'
+									className='text-neutral relative flex h-11 min-w-10 flex-col items-center justify-center px-1 lg:px-3'
 									aria-label='Notifications'
+									title='Notifications'
 								>
 									<Bell size={20} />
-									<span className='text-xs hidden md:block'>Notifications</span>
+									<span className='hidden text-xs lg:block'>Notifications</span>
 									{unreadNotificationCount > 0 && (
 										<span
 											className='absolute top-0 right-0 bg-blue-500 text-white text-[10px]
@@ -92,20 +95,22 @@ const Navbar = ({ theme, onToggleTheme }) => {
 								</Link>
 								<Link
 									to={`/profile/${authUser.username}`}
-									className='text-neutral flex h-10 w-9 sm:w-auto sm:px-2 flex-col items-center justify-center'
+									className='text-neutral flex h-11 min-w-10 flex-col items-center justify-center px-1 lg:px-3'
 									aria-label='My profile'
+									title='My profile'
 								>
 									<User size={20} />
-									<span className='text-xs hidden md:block'>Me</span>
+									<span className='hidden text-xs lg:block'>Me</span>
 								</Link>
 								<button
 									type='button'
-									className='btn btn-ghost btn-sm h-10 min-h-10 w-9 px-0 sm:w-auto sm:px-2 text-info'
+									className='btn btn-ghost btn-sm h-11 min-h-11 w-10 px-0 text-info lg:w-auto lg:px-3'
 									onClick={() => logout()}
 									aria-label='Logout'
+									title='Logout'
 								>
 									<LogOut size={20} />
-									<span className='hidden md:inline'>Logout</span>
+									<span className='hidden lg:inline'>Logout</span>
 								</button>
 							</>
 						) : (

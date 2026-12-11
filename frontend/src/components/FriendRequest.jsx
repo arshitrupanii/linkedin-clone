@@ -11,6 +11,8 @@ const FriendRequest = ({ request }) => {
 		onSuccess: () => {
 			toast.success("Connection request accepted");
 			queryClient.invalidateQueries({ queryKey: ["connectionRequests"] });
+			queryClient.invalidateQueries({ queryKey: ["connections"] });
+			queryClient.invalidateQueries({ queryKey: ["connectionStatus", request.sender._id] });
 		},
 		onError: (error) => {
 			toast.error(error.response.data.error);
@@ -22,6 +24,7 @@ const FriendRequest = ({ request }) => {
 		onSuccess: () => {
 			toast.success("Connection request rejected");
 			queryClient.invalidateQueries({ queryKey: ["connectionRequests"] });
+			queryClient.invalidateQueries({ queryKey: ["connectionStatus", request.sender._id] });
 		},
 		onError: (error) => {
 			toast.error(error.response.data.error);

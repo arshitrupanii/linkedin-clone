@@ -25,7 +25,7 @@ const ProfileHeader = ({ userData, onSave, isOwnProfile }) => {
 		onSuccess: () => {
 			toast.success("Connection request sent");
 			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
+			queryClient.invalidateQueries({ queryKey: ["connectionRequests"] });
 		},
 		onError: (error) => {
 			toast.error(error.response?.data?.message || "An error occurred");
@@ -37,7 +37,8 @@ const ProfileHeader = ({ userData, onSave, isOwnProfile }) => {
 		onSuccess: () => {
 			toast.success("Connection request accepted");
 			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
+			queryClient.invalidateQueries({ queryKey: ["connectionRequests"] });
+			queryClient.invalidateQueries({ queryKey: ["connections"] });
 		},
 		onError: (error) => {
 			toast.error(error.response?.data?.message || "An error occurred");
@@ -49,7 +50,7 @@ const ProfileHeader = ({ userData, onSave, isOwnProfile }) => {
 		onSuccess: () => {
 			toast.success("Connection request rejected");
 			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
+			queryClient.invalidateQueries({ queryKey: ["connectionRequests"] });
 		},
 		onError: (error) => {
 			toast.error(error.response?.data?.message || "An error occurred");
@@ -61,7 +62,8 @@ const ProfileHeader = ({ userData, onSave, isOwnProfile }) => {
 		onSuccess: () => {
 			toast.success("Connection removed");
 			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
+			queryClient.invalidateQueries({ queryKey: ["connectionRequests"] });
+			queryClient.invalidateQueries({ queryKey: ["connections"] });
 		},
 		onError: (error) => {
 			toast.error(error.response?.data?.message || "An error occurred");
