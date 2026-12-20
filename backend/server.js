@@ -73,14 +73,6 @@ if (process.env.NODE_ENV === "production") {
     });
 }
 
-// 404 (must be last)
-app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: "Route not found",
-    });
-});
-
 // Vercel export
 export default app;
 
