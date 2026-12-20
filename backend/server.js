@@ -1,4 +1,3 @@
-
 import express from "express";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
@@ -66,12 +65,20 @@ app.use("/api/v1/connections", connectionRoutes);
 if (process.env.NODE_ENV === "production") {
     app.use(express.static(path.join(__dirname, "frontend", "dist")));
 
-    app.get("/{*splat}", (req, res) => {
+    app.get("*", (req, res) => {
         res.sendFile(
             path.join(__dirname, "frontend", "dist", "index.html")
         );
     });
 }
+
+// 404 (must be last)
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found",
+    });
+});
 
 // Vercel export
 export default app;
